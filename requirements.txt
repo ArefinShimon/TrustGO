@@ -1,0 +1,10 @@
+# Week 1 (pin exact versions after first Colab run: pip freeze > requirements.lock)
+numpy
+pandas
+matplotlib
+# kaggle   (only for the optional CAFA 6 source)
+# Week 2+
+torch
+fair-esm
+scikit-learn
+scipy

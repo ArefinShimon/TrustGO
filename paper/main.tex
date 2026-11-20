@@ -1,0 +1,40 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs,hyperref}
+\title{Ontology-Consistent Conformal Prediction and Homology-Aware Deferral for Trustworthy Protein Function Annotation}
+\author{Abu Shahed Shah Md Nazmul Arefin \and Md. Atik Ahammed \and Hasan Zahirul \and Yeamin Islam \and Nur Uddin Bhuiyan Rafi \and Hasan Mahmud\thanks{Corresponding author. Department of CSE, Islamic University of Technology (IUT).}}
+\date{}
+\begin{document}
+\maketitle
+% NOTE: author order and target journal template to be confirmed with the supervisor.
+
+\begin{abstract}
+Protein language models predict Gene Ontology (GO) functions at scale, but their outputs can violate the ontology hierarchy and their confidence scores are often miscalibrated, especially for proteins with few close homologs. We propose TrustGO, which combines ESM-2-based multilabel prediction with GO-DAG consistency enforcement, calibration, and a homology-aware deferral policy that routes a fixed budget of proteins to expert review. We evaluate on experimentally annotated UniProtKB/Swiss-Prot proteins under homology-clustered and temporal splits using $F_{\max}$, hierarchical precision/recall, calibration error and risk--coverage analysis. % TODO: add results sentence
+\end{abstract}
+
+\section{Introduction}
+% Problem, why trust matters for annotation, gap, contributions (3 bullets)
+\section{Related Work}
+\subsection{Protein function prediction with protein language models}
+\subsection{Ontology-aware GO prediction}
+\subsection{Calibration, conformal and selective prediction in biology}
+\subsection{Homology search and remote homology}
+\section{Data and Splits}
+% Swiss-Prot release + experimental evidence codes, GO release, provenance, homology clustering (30/50/70\%), temporal holdout
+\section{Method}
+\subsection{ESM-2 multilabel predictor}
+\subsection{GO-DAG consistency enforcement}
+\subsection{Calibration and conformal risk control}
+\subsection{Homology-aware deferral policy}
+\section{Experiments}
+\subsection{Baselines and metrics}
+\subsection{Main results}
+\subsection{Ablations}
+\subsection{Robustness across PLMs and homology strata}
+\section{Error Analysis and Case Studies}
+\section{Limitations}
+% unannotated != negative; propagated parents are not experimental observations; simulated expert
+\section{Conclusion}
+\section*{Code and Data Availability}
+% GitHub + Zenodo DOI
+\end{document}
