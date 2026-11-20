@@ -1,0 +1,48 @@
+{
+  "proteins": 93338,
+  "labelled_proteins": 93338,
+  "go_terms_in_obo": 48340,
+  "aspects": {
+    "molecular_function": {
+      "proteins": 51690,
+      "unique_terms": 7846,
+      "mean_terms_per_protein": 8.92,
+      "terms_with_>=50_proteins": 788,
+      "coverage_topK": 0.987
+    },
+    "biological_process": {
+      "proteins": 63756,
+      "unique_terms": 19060,
+      "mean_terms_per_protein": 33.55,
+      "terms_with_>=50_proteins": 3868,
+      "coverage_topK": 0.994
+    },
+    "cellular_component": {
+      "proteins": 68709,
+      "unique_terms": 3030,
+      "mean_terms_per_protein": 12.06,
+      "terms_with_>=50_proteins": 646,
+      "coverage_topK": 0.997
+    }
+  },
+  "top_k": 100,
+  "seed": 42,
+  "data_source": "uniprot",
+  "release": "UniProtKB/Swiss-Prot 2026_04",
+  "evidence_codes": [
+    "EXP",
+    "HDA",
+    "HEP",
+    "HGI",
+    "HMP",
+    "HTP",
+    "IC",
+    "IDA",
+    "IEP",
+    "IGI",
+    "IMP",
+    "IPI",
+    "TAS"
+  ],
+  "run_date": "2026-11-20"
+}

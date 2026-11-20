@@ -1,0 +1,101 @@
+term,name,proteins
+GO:0110165,cellular anatomical structure,67590
+GO:0005622,intracellular anatomical structure,48834
+GO:0043226,organelle,42390
+GO:0043229,intracellular organelle,40673
+GO:0043227,membrane-bounded organelle,38544
+GO:0005737,cytoplasm,38172
+GO:0043231,intracellular membrane-bounded organelle,36452
+GO:0016020,membrane,21716
+GO:0005634,nucleus,18592
+GO:0032991,protein-containing complex,13888
+GO:0071944,cell periphery,13768
+GO:0005576,extracellular region,13115
+GO:0005886,plasma membrane,12883
+GO:0005829,cytosol,12604
+GO:0043228,membraneless organelle,12353
+GO:0043232,intracellular membraneless organelle,12325
+GO:0012505,endomembrane system,10448
+GO:0031974,membrane-enclosed lumen,9297
+GO:0043233,organelle lumen,9290
+GO:0070013,intracellular organelle lumen,9285
+GO:0031090,organelle membrane,8189
+GO:0031981,nuclear lumen,6930
+GO:0005739,mitochondrion,6761
+GO:0031982,vesicle,6508
+GO:0005654,nucleoplasm,5251
+GO:1902494,catalytic complex,5010
+GO:0005783,endoplasmic reticulum,4789
+GO:0097708,intracellular vesicle,4731
+GO:0031410,cytoplasmic vesicle,4719
+GO:0098588,bounding membrane of organelle,4597
+GO:0030054,cell junction,4498
+GO:0042995,cell projection,4334
+GO:0120025,plasma membrane bounded cell projection,4238
+GO:0031967,organelle envelope,3836
+GO:0005856,cytoskeleton,3834
+GO:0005694,chromosome,3452
+GO:0140513,nuclear protein-containing complex,3318
+GO:0005794,Golgi apparatus,3116
+GO:0099080,supramolecular complex,2991
+GO:0031984,organelle subcompartment,2914
+GO:0005773,vacuole,2857
+GO:0098796,membrane protein complex,2736
+GO:0045202,synapse,2636
+GO:0098590,plasma membrane region,2522
+GO:0140535,intracellular protein-containing complex,2471
+GO:0009536,plastid,2314
+GO:1990234,transferase complex,2313
+GO:0015630,microtubule cytoskeleton,2285
+GO:0030312,external encapsulating structure,2280
+GO:0042175,nuclear outer membrane-endoplasmic reticulum membrane network,2260
+GO:0043230,extracellular organelle,2244
+GO:0065010,extracellular membrane-bounded organelle,2240
+GO:0098827,endoplasmic reticulum subcompartment,2239
+GO:1903561,extracellular vesicle,2232
+GO:0005789,endoplasmic reticulum membrane,2205
+GO:0070062,extracellular exosome,2132
+GO:0005740,mitochondrial envelope,2065
+GO:0043005,neuron projection,2050
+GO:0005768,endosome,1984
+GO:1990904,ribonucleoprotein complex,1984
+GO:0070161,anchoring junction,1957
+GO:0031966,mitochondrial membrane,1918
+GO:0005730,nucleolus,1867
+GO:0000785,chromatin,1867
+GO:0009507,chloroplast,1845
+GO:0012506,vesicle membrane,1835
+GO:0030659,cytoplasmic vesicle membrane,1804
+GO:0000323,lytic vacuole,1691
+GO:0009986,cell surface,1629
+GO:0099503,secretory vesicle,1605
+GO:0005929,cilium,1502
+GO:0005911,cell-cell junction,1486
+GO:0036477,somatodendritic compartment,1486
+GO:0019866,organelle inner membrane,1476
+GO:0099512,supramolecular fiber,1393
+GO:0099081,supramolecular polymer,1393
+GO:0005743,mitochondrial inner membrane,1313
+GO:0005815,microtubule organizing center,1263
+GO:0035770,ribonucleoprotein granule,1262
+GO:0044217,other organism part,1244
+GO:0005774,vacuolar membrane,1238
+GO:1990351,transporter complex,1235
+GO:0031012,extracellular matrix,1234
+GO:0018995,host cellular component,1212
+GO:0005840,ribosome,1188
+GO:0044297,cell body,1185
+GO:0033643,host cell part,1177
+GO:1902495,transmembrane transporter complex,1171
+GO:0098794,postsynapse,1163
+GO:0015629,actin cytoskeleton,1142
+GO:0019867,outer membrane,1140
+GO:0005759,mitochondrial matrix,1137
+GO:0030141,secretory granule,1126
+GO:0005764,lysosome,1087
+GO:0030424,axon,1074
+GO:0045177,apical part of cell,1070
+GO:0043025,neuronal cell body,1065
+GO:0005635,nuclear envelope,1063
+GO:0098793,presynapse,1053
+GO:0098797,plasma membrane protein complex,1051

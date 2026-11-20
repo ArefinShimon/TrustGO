@@ -1,0 +1,101 @@
+term,name,proteins
+GO:0005488,binding,25490
+GO:0003824,catalytic activity,25183
+GO:0005515,protein binding,13813
+GO:0016740,transferase activity,9307
+GO:0003676,nucleic acid binding,8024
+GO:0016787,hydrolase activity,7604
+GO:0140096,"catalytic activity, acting on a protein",6288
+GO:0036094,small molecule binding,5883
+GO:0042802,identical protein binding,5240
+GO:0043167,ion binding,5174
+GO:0003677,DNA binding,4945
+GO:0016491,oxidoreductase activity,4761
+GO:0098772,molecular function regulator activity,3861
+GO:0005215,transporter activity,3832
+GO:0022857,transmembrane transporter activity,3618
+GO:0016772,"transferase activity, transferring phosphorus-containing groups",3608
+GO:0043565,sequence-specific DNA binding,3525
+GO:0003723,RNA binding,3397
+GO:0019899,enzyme binding,3263
+GO:0003690,double-stranded DNA binding,3112
+GO:0140110,transcription regulator activity,3052
+GO:0043169,cation binding,2937
+GO:1990837,sequence-specific double-stranded DNA binding,2808
+GO:0043168,anion binding,2763
+GO:0016301,kinase activity,2720
+GO:0046872,metal ion binding,2709
+GO:0016788,"hydrolase activity, acting on ester bonds",2679
+GO:0016773,"phosphotransferase activity, alcohol group as acceptor",2502
+GO:0001067,transcription regulatory region nucleic acid binding,2364
+GO:0000976,transcription cis-regulatory region binding,2349
+GO:0030234,enzyme regulator activity,2330
+GO:0140640,"catalytic activity, acting on a nucleic acid",2325
+GO:0003700,DNA-binding transcription factor activity,2278
+GO:0016746,acyltransferase activity,2210
+GO:1901363,heterocyclic compound binding,2210
+GO:0044877,protein-containing complex binding,2123
+GO:0046983,protein dimerization activity,2109
+GO:0060089,molecular transducer activity,2061
+GO:0015075,monoatomic ion transmembrane transporter activity,2053
+GO:0038023,signaling receptor activity,2013
+GO:0016829,lyase activity,1961
+GO:1901265,nucleoside phosphate binding,1905
+GO:0004672,protein kinase activity,1902
+GO:0005102,signaling receptor binding,1878
+GO:0000166,nucleotide binding,1861
+GO:0140677,molecular function activator activity,1806
+GO:0097367,carbohydrate derivative binding,1796
+GO:0042803,protein homodimerization activity,1759
+GO:0008324,monoatomic cation transmembrane transporter activity,1729
+GO:0060090,molecular adaptor activity,1672
+GO:0008233,peptidase activity,1585
+GO:0140657,ATP-dependent activity,1573
+GO:0046914,transition metal ion binding,1520
+GO:0016817,"hydrolase activity, acting on acid anhydrides",1512
+GO:0017076,purine nucleotide binding,1511
+GO:0016818,"hydrolase activity, acting on acid anhydrides, in phosphorus-containing anhydrides",1508
+GO:0016462,pyrophosphatase activity,1499
+GO:0016853,isomerase activity,1486
+GO:0004888,transmembrane signaling receptor activity,1484
+GO:0008092,cytoskeletal protein binding,1480
+GO:0005198,structural molecule activity,1405
+GO:0003729,mRNA binding,1364
+GO:0030674,protein-macromolecule adaptor activity,1359
+GO:0016757,glycosyltransferase activity,1348
+GO:0042578,phosphoric ester hydrolase activity,1340
+GO:0000981,"DNA-binding transcription factor activity, RNA polymerase II-specific",1329
+GO:0140098,"catalytic activity, acting on RNA",1320
+GO:0032553,ribonucleotide binding,1303
+GO:0008289,lipid binding,1273
+GO:0046873,metal ion transmembrane transporter activity,1247
+GO:0000977,RNA polymerase II transcription regulatory region sequence-specific DNA binding,1222
+GO:0017111,ribonucleoside triphosphate phosphatase activity,1220
+GO:0022803,passive transmembrane transporter activity,1219
+GO:0015267,channel activity,1219
+GO:0032555,purine ribonucleotide binding,1212
+GO:0019900,kinase binding,1204
+GO:0022804,active transmembrane transporter activity,1197
+GO:0004674,protein serine/threonine kinase activity,1158
+GO:0016747,"acyltransferase activity, transferring groups other than amino-acyl groups",1143
+GO:0030554,adenyl nucleotide binding,1139
+GO:0008134,transcription factor binding,1120
+GO:0140678,molecular function inhibitor activity,1120
+GO:0000987,cis-regulatory region sequence-specific DNA binding,1102
+GO:0019904,protein domain specific binding,1071
+GO:0016741,"transferase activity, transferring one-carbon groups",1064
+GO:0016798,"hydrolase activity, acting on glycosyl bonds",1059
+GO:0016705,"oxidoreductase activity, acting on paired donors, with incorporation or reduction of molecular oxygen",1048
+GO:0005216,monoatomic ion channel activity,1040
+GO:0019901,protein kinase binding,1026
+GO:0035639,purine ribonucleoside triphosphate binding,1021
+GO:0140097,"catalytic activity, acting on DNA",1020
+GO:0016614,"oxidoreductase activity, acting on CH-OH group of donors",1015
+GO:0016791,phosphatase activity,1011
+GO:0003682,chromatin binding,1001
+GO:0016835,carbon-oxygen lyase activity,990
+GO:0016758,hexosyltransferase activity,985
+GO:0008168,methyltransferase activity,978
+GO:0016755,aminoacyltransferase activity,937
+GO:0000978,RNA polymerase II cis-regulatory region sequence-specific DNA binding,937
+GO:0008047,enzyme activator activity,927
