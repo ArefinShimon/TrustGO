@@ -3,7 +3,8 @@ numpy
 pandas
 matplotlib
 # kaggle   (only for the optional CAFA 6 source)
-# Week 2+
+# Week 2+ (MMseqs2 and DIAMOND binaries are downloaded by the notebook)
+pytest
 torch
 fair-esm
 scikit-learn

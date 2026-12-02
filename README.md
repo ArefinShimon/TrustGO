@@ -18,7 +18,12 @@ Do Gene Ontology (GO) hierarchy consistency and homology-aware uncertainty ident
 
 ## Repository layout
 ```
-notebooks/01_week1_data_eda_go_dag.ipynb   data download, provenance manifest, EDA, GO DAG parser + tests
+notebooks/01_week1_data_eda_go_dag.ipynb              data download, provenance manifest, EDA, GO DAG parser
+notebooks/02_week2_splits_embeddings_baselines.ipynb  MMseqs2 splits, DIAMOND leakage check, ESM-2 embeddings,
+                                                      baselines, evaluation, Smith-Waterman validation
+src/trustgo/   reusable, unit-tested code (data, go_dag, metrics, splits, baselines, classifier,
+               smith_waterman, embed)
+tests/         pytest unit tests  ->  run: python -m pytest -q tests
 data/       raw data (NOT committed; see results/data_manifest.csv)
 results/    manifests, tables, JSON summaries
 figures/    plots for the paper
@@ -33,31 +38,8 @@ paper/      LaTeX source (mirrors Overleaf)
 - Environment: `requirements.txt`; GPU/time per experiment reported in the paper
 
 ## Status
-## Week 1 results
-- Source: UniProtKB/Swiss-Prot release <2026_xx>, experimental GO evidence only
-- Proteins with experimental GO: "proteins": 93338,
-  "labelled_proteins": 93338,
-  "go_terms_in_obo": 48340,
-
-- Annotations — MF: "proteins": 51690,
-      "unique_terms": 7846,
-      "mean_terms_per_protein": 8.92,
-      "terms_with_>=50_proteins": 788,
-      "coverage_topK": 0.987,
-  BP: "proteins": 63756,
-      "unique_terms": 19060,
-      "mean_terms_per_protein": 33.55,
-      "terms_with_>=50_proteins": 3868,
-      "coverage_topK": 0.994
-, CC:  "proteins": 68709,
-      "unique_terms": 3030,
-      "mean_terms_per_protein": 12.06,
-      "terms_with_>=50_proteins": 646,
-      "coverage_topK": 0.997
-- GO DAG:  48340 terms, acyclic, unit tests passed
-- Figures: `figures/seq_length_hist.pdf`, `figures/terms_per_protein_by_aspect.pdf`
 - [x] Week 1: topic, data provenance, EDA, GO DAG parser with unit tests
-- [ ] Week 2: homology-clustered splits, ESM-2 embeddings, DIAMOND + flat baselines
+- [x] Week 2: homology-clustered splits, leakage check, ESM-2 embeddings, DIAMOND + ESM-2 baselines, metrics, Smith–Waterman
 - [ ] Week 3: consistency, calibration, conformal, deferral policy, DeepGO-SE comparison
 - [ ] Week 4: course MVP report and demo
 - [ ] Journal extension: temporal holdout, multiple PLMs, full ablations, case studies

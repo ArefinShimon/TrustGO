@@ -1,40 +1,438 @@
+% =====================================================================
+%  TrustGO — journal manuscript draft (Overleaf-ready)
+%  Compiler: pdfLaTeX  |  Bibliography: BibTeX (references.bib)
+%  Result placeholders are printed in red as \res{...}; search "\res{" and
+%  "\todo{" to find everything that still has to be filled in.
+%  Figures: put PDFs in figures/. Missing figures show a grey placeholder box.
+% =====================================================================
 \documentclass[11pt]{article}
+
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,graphicx,booktabs,hyperref}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs,multirow,array}
+\usepackage[table]{xcolor}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{authblk}
+\usepackage{caption}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black}
+
+% ---------- placeholders ----------
+\newcommand{\res}[1]{\textcolor{red}{#1}}                 % numeric result to fill in
+\newcommand{\todo}[1]{\textcolor{orange!80!black}{[TODO: #1]}}
+\newcommand{\figorplaceholder}[3][0.9\linewidth]{%
+  \IfFileExists{figures/#2}{\includegraphics[width=#1]{figures/#2}}{%
+    \fcolorbox{gray}{gray!10}{\parbox[c][5cm][c]{\dimexpr#1-2\fboxsep-2\fboxrule\relax}{\centering\small\textcolor{gray}{%
+      Placeholder: \texttt{figures/\detokenize{#2}}\\[2pt]#3}}}}}
+
+% ---------- math ----------
+\newtheorem{proposition}{Proposition}
+\newtheorem{definition}{Definition}
+\DeclareMathOperator{\anc}{anc}
+\DeclareMathOperator{\ch}{ch}
+\newcommand{\GO}{\mathcal{G}}
+\newcommand{\Terms}{\mathcal{T}}
+\newcommand{\R}{\mathbb{R}}
+
+% =====================================================================
 \title{Ontology-Consistent Conformal Prediction and Homology-Aware Deferral for Trustworthy Protein Function Annotation}
-\author{Abu Shahed Shah Md Nazmul Arefin \and Md. Atik Ahammed \and Hasan Zahirul \and Yeamin Islam \and Nur Uddin Bhuiyan Rafi \and Hasan Mahmud\thanks{Corresponding author. Department of CSE, Islamic University of Technology (IUT).}}
+
+\author[1]{Abu Shahed Shah Md Nazmul Arefin}
+\author[1]{Md. Atik Ahammed}
+\author[1]{Hasan Zahirul}
+\author[1]{Yeamin Islam}
+\author[1]{Nur Uddin Bhuiyan Rafi}
+\author[1]{Hasan Mahmud\thanks{Corresponding author.}}
+\affil[1]{Department of Computer Science and Engineering, Islamic University of Technology (IUT), Gazipur, Bangladesh}
 \date{}
+% NOTE: author order, corresponding author and target-journal template to be confirmed with the supervisor.
+
 \begin{document}
 \maketitle
-% NOTE: author order and target journal template to be confirmed with the supervisor.
 
+% =====================================================================
 \begin{abstract}
-Protein language models predict Gene Ontology (GO) functions at scale, but their outputs can violate the ontology hierarchy and their confidence scores are often miscalibrated, especially for proteins with few close homologs. We propose TrustGO, which combines ESM-2-based multilabel prediction with GO-DAG consistency enforcement, calibration, and a homology-aware deferral policy that routes a fixed budget of proteins to expert review. We evaluate on experimentally annotated UniProtKB/Swiss-Prot proteins under homology-clustered and temporal splits using $F_{\max}$, hierarchical precision/recall, calibration error and risk--coverage analysis. % TODO: add results sentence
+\noindent\textbf{Motivation:} Protein language models (PLMs) now predict Gene Ontology (GO) functions for millions of uncharacterised proteins, but two problems limit how far their output can be trusted. Predicted term sets often violate the GO hierarchy (a term is predicted without its ancestors), and confidence scores are poorly calibrated, especially for proteins with no close homolog among annotated sequences. Curators therefore lack a principled way to decide which predictions can be accepted and which need expert review.
+
+\noindent\textbf{Results:} We present TrustGO, a framework that (i) enforces ontology consistency on PLM scores by a monotone propagation over the GO directed acyclic graph, (ii) wraps the consistent scores in conformal risk control, so that every prediction set is ancestor-closed \emph{and} has a user-specified bound on the expected false-negative rate, and (iii) defers a fixed budget of proteins to expert review using a policy that combines conformal uncertainty with homology to annotated proteins. On experimentally annotated UniProtKB/Swiss-Prot proteins under homology-clustered and temporal splits, TrustGO reduces hierarchy violations from \res{XX.X\%} to 0\%, attains empirical risk of \res{X.XX} at a target of $\alpha=\res{0.10}$, and, at a 10\% review budget, captures \res{XX\%} of erroneous annotations compared with \res{XX\%} for confidence-only deferral. \todo{Update with final numbers; keep claims proportional to the evidence.}
+
+\noindent\textbf{Availability:} Code, data manifests and trained models are available at\\ \url{https://github.com/<user>/TrustGO} \todo{add Zenodo DOI}.
 \end{abstract}
 
+\noindent\textbf{Keywords:} protein function prediction; Gene Ontology; protein language models; conformal prediction; selective prediction; human--AI collaboration
+
+% =====================================================================
 \section{Introduction}
-% Problem, why trust matters for annotation, gap, contributions (3 bullets)
-\section{Related Work}
-\subsection{Protein function prediction with protein language models}
-\subsection{Ontology-aware GO prediction}
-\subsection{Calibration, conformal and selective prediction in biology}
-\subsection{Homology search and remote homology}
-\section{Data and Splits}
-% Swiss-Prot release + experimental evidence codes, GO release, provenance, homology clustering (30/50/70\%), temporal holdout
-\section{Method}
-\subsection{ESM-2 multilabel predictor}
-\subsection{GO-DAG consistency enforcement}
+
+Knowing what a protein does is central to understanding biological systems, interpreting genomes and prioritising experiments. The UniProt Knowledgebase contains hundreds of millions of sequences, yet only a small fraction carry experimentally supported functional annotations \citep{uniprot2023}. Functions are described with the Gene Ontology (GO), a directed acyclic graph (DAG) of terms in three aspects: Molecular Function (MF), Biological Process (BP) and Cellular Component (CC) \citep{go2023}. Automated function prediction has been assessed by the Critical Assessment of Functional Annotation (CAFA) for more than a decade \citep{radivojac2013,zhou2019cafa3}, and the strongest recent methods build on embeddings from protein language models (PLMs) such as ESM-2 and ProtT5 \citep{lin2023esm2,elnaggar2022prottrans,kulmanov2024deepgose}.
+
+High accuracy alone does not make predictions usable by curators. First, flat multi-label classifiers score each GO term independently and can output a specific term (e.g.\ \emph{hydrolase activity}) while rejecting its ancestors (\emph{catalytic activity}), which contradicts the true-path rule of GO. Second, neural confidence scores are frequently miscalibrated \citep{guo2017calibration}, and the problem is worst exactly where predictions matter most: proteins that share little sequence identity with any annotated protein. Third, annotation pipelines rarely say \emph{which} predictions should be checked by a human, even though expert time is the scarcest resource in curation.
+
+Recent work has started to address parts of this problem. Ontology-aware models inject GO structure into learning \citep{kulmanov2018deepgo,kulmanov2024deepgose}, and conformal prediction has been used to control false discoveries in enzyme annotation and protein search \citep{ding2024cpec,boger2025conformal}. However, to our knowledge \todo{verify with the systematic literature review in Section~\ref{sec:related}}, no existing method simultaneously guarantees hierarchy-consistent prediction sets, provides distribution-free risk control for multi-label GO prediction, and uses homology information to allocate a limited expert-review budget.
+
+We propose \textbf{TrustGO}, which treats trustworthy annotation as three coupled decisions: what to predict, how confident to be, and when to defer. Our contributions are:
+\begin{enumerate}
+  \item \textbf{Ontology-consistent conformal prediction.} We show that a monotone max-propagation over the GO DAG makes every threshold set ancestor-closed, and combine it with conformal risk control so that prediction sets are both hierarchy-consistent and carry a finite-sample bound on the expected false-negative rate (Section~\ref{sec:conformal}).
+  \item \textbf{Homology-aware deferral.} We define a review policy that ranks proteins by conformal uncertainty and by sequence identity to the nearest annotated protein (Smith--Waterman and DIAMOND), and evaluate it under a fixed review budget (Section~\ref{sec:deferral}).
+  \item \textbf{A leakage-controlled evaluation protocol.} We evaluate on experimentally annotated Swiss-Prot proteins with homology-clustered splits at 30/50/70\% identity and a temporal holdout, report results stratified by sequence identity, and release all manifests and code (Sections~\ref{sec:data}--\ref{sec:results}).
+\end{enumerate}
+
+% =====================================================================
+\section{Related work}\label{sec:related}
+
+\paragraph{Protein function prediction.}
+Homology-based transfer with BLAST or DIAMOND \citep{buchfink2021diamond} remains a strong baseline. Deep models such as DeepGO and DeepGOPlus combine sequence features with similarity-based predictions \citep{kulmanov2018deepgo,kulmanov2020deepgoplus}. PLM embeddings have substantially improved performance on proteins without close homologs \citep{lin2023esm2,elnaggar2022prottrans}. \todo{add 3--5 recent PLM-based GO predictors from the literature table.}
+
+\paragraph{Ontology-aware prediction.}
+GO structure has been used through hierarchical output layers, label propagation and ontology embeddings. DeepGO-SE approximates semantic entailment over GO axioms on top of ESM-2 embeddings \citep{kulmanov2024deepgose}. These methods improve accuracy but do not provide calibrated, set-valued outputs with statistical guarantees. \todo{extend.}
+
+\paragraph{Calibration, conformal and selective prediction.}
+Temperature and Platt scaling are standard post-hoc calibrators \citep{platt1999,guo2017calibration}. Conformal prediction gives distribution-free guarantees under exchangeability \citep{vovk2005,angelopoulos2023gentle}; conformal risk control extends this to monotone losses such as the false-negative rate \citep{angelopoulos2024crc}. In biology, conformal methods have been applied to enzyme commission prediction with FDR control \citep{ding2024cpec} and to protein search and annotation with user-specified guarantees \citep{boger2025conformal}. Selective classification and learning-to-defer study when a model should abstain or hand over to an expert \citep{geifman2017selective,mozannar2020defer}.
+
+\paragraph{Remote homology search.}
+PLM-based search such as PLMSearch improves sensitivity for remote homologs relative to sequence search \citep{liu2024plmsearch}. We use sequence identity not to predict functions directly but as a signal of distribution shift for deferral.
+
+% =====================================================================
+\section{Data and evaluation protocol}\label{sec:data}
+
+\paragraph{Proteins and annotations.}
+We use UniProtKB/Swiss-Prot release \res{2026\_xx} \citep{uniprot2023} and retain GO annotations with experimental evidence codes (EXP, IDA, IPI, IMP, IGI, IEP, TAS, IC and the high-throughput codes HTP, HDA, HMP, HGI, HEP), following the CAFA/DeepGO protocol \citep{kulmanov2018deepgo,zhou2019cafa3}. Electronic (IEA) annotations are excluded. GO terms are taken from \texttt{go-basic.obo} release \res{YYYY-MM-DD} using \texttt{is\_a} and \texttt{part\_of} edges; alternative IDs are mapped to primary IDs and obsolete terms removed. Annotations are propagated to all ancestors (true-path rule). File names, releases, SHA-256 checksums and access dates are recorded in a provenance manifest.
+
+\begin{table}[t]
+\centering
+\caption{Dataset statistics after filtering (Swiss-Prot release \res{2026\_xx}, experimental evidence only, annotations propagated).}
+\label{tab:data}
+\begin{tabular}{lrrr}
+\toprule
+ & MF & BP & CC \\
+\midrule
+Proteins & \res{XX,XXX} & \res{XX,XXX} & \res{XX,XXX} \\
+Unique GO terms & \res{X,XXX} & \res{XX,XXX} & \res{X,XXX} \\
+Terms with $\geq$50 proteins & \res{XXX} & \res{X,XXX} & \res{XXX} \\
+Mean terms per protein & \res{XX.X} & \res{XX.X} & \res{XX.X} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Splits.}
+To prevent homology leakage, sequences are clustered with MMseqs2 \citep{steinegger2017mmseqs2} at 30\%, 50\% and 70\% sequence identity, and whole clusters are assigned to training (70\%), validation (10\%), calibration (10\%) and test (10\%) sets. Model selection uses validation only; conformal and post-hoc calibration use the calibration set only. For the \emph{temporal} holdout, models are trained on release \res{2024\_xx} and evaluated on proteins that gained new experimental annotations by release \res{2026\_xx} (no-knowledge and limited-knowledge settings as in CAFA \citep{zhou2019cafa3}).
+
+\begin{table}[t]
+\centering
+\caption{Cluster-level splits (MMseqs2, coverage $\geq 0.8$) and leakage check: share of test proteins whose best DIAMOND hit in the training set exceeds the clustering identity (all local hits / hits covering $\geq 80\%$ of the query).}
+\label{tab:splits}
+\begin{tabular}{lrrrrrr}
+\toprule
+Identity & Train & Val & Calib & Test & Leak (any hit) & Leak (qcov $\geq$0.8) \\
+\midrule
+30\% & \res{XX,XXX} & \res{X,XXX} & \res{X,XXX} & \res{X,XXX} & \res{X.X\%} & \res{X.X\%} \\
+50\% & \res{XX,XXX} & \res{X,XXX} & \res{X,XXX} & \res{X,XXX} & \res{X.X\%} & \res{X.X\%} \\
+70\% & \res{XX,XXX} & \res{X,XXX} & \res{X,XXX} & \res{X,XXX} & \res{X.X\%} & \res{X.X\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\figorplaceholder[0.85\linewidth]{leakage_max_identity.pdf}{Max.\ identity of test proteins to the training set (Week 2 notebook)}
+\caption{Leakage check. Distribution of the maximum DIAMOND identity between each test protein and any training protein; the dashed line marks the clustering threshold.}
+\label{fig:leakage}
+\end{figure}
+
+\paragraph{Homology strata.}
+For each test protein we compute the maximum sequence identity to any training protein (DIAMOND, sensitive mode \citep{buchfink2021diamond}) and report results in identity bins ($<$30\%, 30--50\%, 50--70\%, $>$70\%).
+
+\begin{figure}[t]
+\centering
+\begin{minipage}{0.48\linewidth}\centering
+  \figorplaceholder[\linewidth]{seq_length_hist.pdf}{Sequence length distribution (Week 1 notebook)}
+\end{minipage}\hfill
+\begin{minipage}{0.48\linewidth}\centering
+  \figorplaceholder[\linewidth]{terms_per_protein_by_aspect.pdf}{Propagated GO terms per protein, by aspect}
+\end{minipage}
+\caption{Dataset overview. (a) Sequence lengths. (b) Label cardinality after ancestor propagation for MF, BP and CC.}
+\label{fig:data}
+\end{figure}
+
+% =====================================================================
+\section{Method}\label{sec:method}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=0.55cm and 0.38cm,
+  box/.style={draw,rounded corners,align=center,minimum height=1.05cm,text width=1.95cm,font=\small,fill=#1},
+  box/.default=white, arr/.style={-{Stealth[length=2mm]},thick}]
+\node[box=gray!10] (seq) {Protein\\sequence $x$};
+\node[box=blue!8, right=of seq] (plm) {ESM-2\\embedding\\+ classifier};
+\node[box=green!8, right=of plm] (cons) {GO-DAG\\consistency\\(max-prop.)};
+\node[box=orange!10, right=of cons] (conf) {Conformal\\risk control\\$C_{\hat\lambda}(x)$};
+\node[box=red!8, right=of conf] (def) {Homology-aware\\deferral};
+\node[box=gray!10, above right=0.35cm and 0.45cm of def, text width=1.9cm] (acc) {Accept\\annotation};
+\node[box=gray!10, below right=0.35cm and 0.45cm of def, text width=1.9cm] (exp) {Expert\\review};
+\node[box=purple!8, below=0.8cm of plm, text width=3.2cm] (hom) {Smith--Waterman /\\DIAMOND identity $h(x)$};
+\draw[arr] (seq) -- (plm); \draw[arr] (plm) -- (cons); \draw[arr] (cons) -- (conf); \draw[arr] (conf) -- (def);
+\draw[arr] (def) -- (acc); \draw[arr] (def) -- (exp);
+\draw[arr] (seq) |- (hom); \draw[arr] (hom) -| (def);
+\end{tikzpicture}
+\caption{Overview of TrustGO. PLM scores are made hierarchy-consistent, converted into ancestor-closed prediction sets with conformal risk control, and a deferral policy combining set uncertainty with homology decides which proteins go to expert review.}
+\label{fig:overview}
+\end{figure}
+
+\subsection{Problem setup}
+Let $\GO=(\Terms,E)$ be the GO DAG with an edge $(c,p)\in E$ when term $c$ is a child of $p$; $\anc(t)$ and $\ch(t)$ denote the ancestors and children of $t$. A protein $x$ has a label set $Y\subseteq\Terms$ that is \emph{ancestor-closed}: $t\in Y\Rightarrow\anc(t)\subseteq Y$. Given a predictor that outputs scores $p(x)\in[0,1]^{|\Terms|}$, our goal is a set-valued prediction $C(x)\subseteq\Terms$ that is ancestor-closed, controls a user-chosen risk, and a decision $d(x)\in\{\text{accept},\text{defer}\}$ under a review budget.
+
+\subsection{PLM-based multi-label predictor}
+Each sequence is embedded with ESM-2 \citep{lin2023esm2} by mean-pooling the final-layer residue representations, $z(x)\in\R^{d}$ (sequences longer than 1022 residues are split into windows and averaged). A classifier $f_\theta$ (logistic regression or a two-layer MLP) is trained with binary cross-entropy on propagated labels, $p_t(x)=\sigma(f_\theta(z(x))_t)$. We use ESM-2 with 35M, 150M and 650M parameters and ProtT5 \citep{elnaggar2022prottrans} to test robustness.
+
+\subsection{Ontology consistency by monotone propagation}\label{sec:consistency}
+Flat scores may satisfy $p_c(x)>p_p(x)$ for a child $c$ of $p$. We define consistent scores by processing terms in reverse topological order (leaves first):
+\begin{equation}
+  \tilde p_t(x) \;=\; \max\Big(p_t(x),\; \max_{c\in\ch(t)} \tilde p_c(x)\Big).
+  \label{eq:maxprop}
+\end{equation}
+
+\begin{proposition}[Consistency of threshold sets]\label{prop:closed}
+For every $\lambda\in[0,1]$, the set $C_\lambda(x)=\{t\in\Terms:\tilde p_t(x)\ge\lambda\}$ is ancestor-closed, and $C_{\lambda}(x)\subseteq C_{\lambda'}(x)$ whenever $\lambda\ge\lambda'$.
+\end{proposition}
+\begin{proof}
+By \eqref{eq:maxprop}, $\tilde p_p(x)\ge\tilde p_c(x)$ for every edge $(c,p)$, hence by induction $\tilde p_a(x)\ge\tilde p_t(x)$ for all $a\in\anc(t)$. If $t\in C_\lambda(x)$ then $\tilde p_a(x)\ge\lambda$ and $a\in C_\lambda(x)$. Nestedness is immediate from the threshold form.
+\end{proof}
+
+\noindent\textit{Remark.} For any threshold $\lambda$, $C_\lambda(x)$ equals the ancestor closure of the flat threshold set $\{t: p_t(x)\ge\lambda\}$, because $\tilde p_t(x)$ is the maximum flat score over $t$ and its descendants. Max-propagation is therefore the exact, threshold-free form of the common ``predict-then-propagate'' heuristic; the contribution of TrustGO lies in combining it with risk control and deferral (Sections~\ref{sec:conformal}--\ref{sec:deferral}), not in the propagation step alone.
+
+\subsection{Ontology-consistent conformal risk control}\label{sec:conformal}
+We control the expected false-negative rate (FNR) of the prediction set,
+\begin{equation}
+  L\big(Y, C_\lambda(x)\big)=1-\frac{|Y\cap C_\lambda(x)|}{|Y|}\in[0,1],
+\end{equation}
+which is non-increasing as $\lambda$ decreases because the sets are nested (Proposition~\ref{prop:closed}). Given $n$ calibration proteins with risk $\hat R_n(\lambda)=\frac1n\sum_{i=1}^n L(Y_i,C_\lambda(x_i))$, conformal risk control \citep{angelopoulos2024crc} chooses
+\begin{equation}
+  \hat\lambda=\sup\Big\{\lambda:\ \frac{n}{n+1}\hat R_n(\lambda)+\frac{1}{n+1}\le\alpha\Big\},
+\end{equation}
+and guarantees $\mathbb{E}\big[L(Y_{n+1},C_{\hat\lambda}(x_{n+1}))\big]\le\alpha$ for an exchangeable test protein. Because $C_{\hat\lambda}(x)$ is a threshold set of $\tilde p$, it is ancestor-closed by Proposition~\ref{prop:closed}; consistency and risk control therefore hold \emph{simultaneously} without any post-hoc repair that could invalidate the guarantee. We also report a precision-oriented variant controlling the false-discovery proportion with Learn-then-Test \todo{decide and cite}.
+
+\paragraph{Homology-stratified (Mondrian) calibration.}
+Exchangeability is violated when test proteins are less similar to the training data than calibration proteins. We therefore also calibrate $\hat\lambda_g$ separately within identity bins $g$ (Section~\ref{sec:data}), which yields group-conditional risk control per bin \citep{vovk2005,angelopoulos2023gentle}.
+
+\subsection{Homology-aware deferral}\label{sec:deferral}
+For a review budget $B\in(0,1)$, the policy defers the fraction $B$ of test proteins with the highest deferral score
+\begin{equation}
+  r(x)=w\cdot \operatorname{rank}\big(u(x)\big)+(1-w)\cdot \operatorname{rank}\big(1-h(x)\big),
+\end{equation}
+where $u(x)$ is an uncertainty signal (conformal set size $|C_{\hat\lambda}(x)|$ normalised by depth, or mean binary entropy of $\tilde p(x)$) and $h(x)\in[0,1]$ is the maximum sequence identity between $x$ and the training set, computed with DIAMOND and verified with an exact Smith--Waterman alignment \citep{smith1981} for the top hits. Our Smith--Waterman implementation (BLOSUM62, gap open 11, extend 1) agrees with DIAMOND identities on \res{40} sampled hit pairs (Pearson $r=\res{0.XX}$, mean absolute difference \res{X.X} identity points; Figure~\ref{fig:sw}). The weight $w$ is selected on the validation set. As a learned alternative, a logistic model predicts the probability that a protein's set has $\text{FNR}>\alpha$ from $[u(x),h(x)]$.
+
+\begin{figure}[t]
+\centering
+\figorplaceholder[0.45\linewidth]{smith_waterman_vs_diamond.pdf}{Our Smith--Waterman identity vs.\ DIAMOND identity}
+\caption{Validation of our Smith--Waterman implementation against DIAMOND on sampled hit pairs.}
+\label{fig:sw}
+\end{figure}
+
+\begin{algorithm}[t]
+\caption{TrustGO inference for one protein}\label{alg:trustgo}
+\begin{algorithmic}[1]
+\Require sequence $x$, classifier $f_\theta$, GO DAG $\GO$ in topological order, threshold $\hat\lambda$, weight $w$, deferral cut-off $\tau_B$
+\State $z\gets\textsc{ESM2}(x)$; \; $p\gets\sigma(f_\theta(z))$
+\For{$t$ in reverse topological order} \Comment{leaves first}
+  \State $\tilde p_t\gets\max\big(p_t,\max_{c\in\ch(t)}\tilde p_c\big)$
+\EndFor
+\State $C\gets\{t:\tilde p_t\ge\hat\lambda\}$ \Comment{ancestor-closed, risk-controlled}
+\State $h\gets$ max identity of $x$ to training set (DIAMOND, Smith--Waterman)
+\State $r\gets w\cdot\operatorname{rank}(u(C,\tilde p))+(1-w)\cdot\operatorname{rank}(1-h)$
+\State \Return $(C,\ \text{defer if } r\ge\tau_B\text{ else accept})$
+\end{algorithmic}
+\end{algorithm}
+
+% =====================================================================
+\section{Experimental setup}\label{sec:setup}
+
+\paragraph{Baselines.}
+\emph{Prediction:} naive term frequency; DIAMOND top-hit and score-weighted label transfer \citep{kulmanov2020deepgoplus}; flat ESM-2 classifier; flat classifier with post-hoc ancestor propagation; DeepGOPlus \citep{kulmanov2020deepgoplus}; DeepGO-SE \citep{kulmanov2024deepgose}.
+\emph{Calibration:} uncalibrated; temperature scaling; Platt scaling \citep{platt1999,guo2017calibration}.
+\emph{Deferral:} random; maximum-probability; entropy; MC-dropout and deep-ensemble variance \citep{gal2016dropout,lakshminarayanan2017ensembles}; conformal set size only; homology only; TrustGO (combined).
+
+\paragraph{Metrics.}
+Protein-centric $F_{\max}$ and $S_{\min}$ \citep{radivojac2013,clark2013smin}, term-centric AUPR, hierarchical precision/recall \citep{kiritchenko2006hier}, and the \emph{hierarchy-violation rate} (fraction of proteins whose predicted set is not ancestor-closed). For uncertainty: expected calibration error (ECE), Brier score, empirical risk versus target $\alpha$, mean set size, and coverage per identity bin. For deferral: area under the risk--coverage curve (AURC) \citep{geifman2017selective} and the fraction of erroneous annotations captured at budgets $B\in\{5,10,20\%\}$.
+
+\paragraph{Statistics and reproducibility.}
+Classifier heads are trained with binary cross-entropy and Adam (learning rate $10^{-3}$, batch 256, early stopping on validation loss, patience 4); the MLP has one hidden layer of 512 ReLU units. All experiments use five random seeds; we report mean $\pm$ 95\% bootstrap confidence intervals over proteins (1{,}000 resamples) and compare methods with paired bootstrap tests, Holm-corrected for multiple comparisons. Hardware: \res{Google Colab, NVIDIA T4 16 GB}; total compute \res{XX} GPU-hours.
+
+% =====================================================================
+\section{Results}\label{sec:results}
+
+\subsection{Prediction accuracy and hierarchy consistency}
+\begin{table}[t]
+\centering
+\caption{Prediction performance on the 30\%-identity clustered test set (mean $\pm$ 95\% CI over 5 seeds). Viol.\ = hierarchy-violation rate (\%). Best in bold.}
+\label{tab:main}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{l ccc ccc ccc}
+\toprule
+ & \multicolumn{3}{c}{MF} & \multicolumn{3}{c}{BP} & \multicolumn{3}{c}{CC} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+Method & $F_{\max}\uparrow$ & $S_{\min}\downarrow$ & Viol.$\downarrow$ & $F_{\max}\uparrow$ & $S_{\min}\downarrow$ & Viol.$\downarrow$ & $F_{\max}\uparrow$ & $S_{\min}\downarrow$ & Viol.$\downarrow$ \\
+\midrule
+Naive frequency        & \res{0.XX} & \res{X.XX} & 0.0 & \res{0.XX} & \res{X.XX} & 0.0 & \res{0.XX} & \res{X.XX} & 0.0 \\
+DIAMOND transfer       & \res{0.XX} & \res{X.XX} & \res{X.X} & \res{0.XX} & \res{X.XX} & \res{X.X} & \res{0.XX} & \res{X.XX} & \res{X.X} \\
+ESM-2 linear           & \res{0.XX} & \res{X.XX} & \res{XX.X} & \res{0.XX} & \res{X.XX} & \res{XX.X} & \res{0.XX} & \res{X.XX} & \res{XX.X} \\
+ESM-2 MLP              & \res{0.XX} & \res{X.XX} & \res{XX.X} & \res{0.XX} & \res{X.XX} & \res{XX.X} & \res{0.XX} & \res{X.XX} & \res{XX.X} \\
+DeepGOPlus             & \res{0.XX} & \res{X.XX} & \res{X.X} & \res{0.XX} & \res{X.XX} & \res{X.X} & \res{0.XX} & \res{X.XX} & \res{X.X} \\
+DeepGO-SE              & \res{0.XX} & \res{X.XX} & \res{X.X} & \res{0.XX} & \res{X.XX} & \res{X.X} & \res{0.XX} & \res{X.XX} & \res{X.X} \\
+\midrule
+ESM-2 MLP + max-propagation (TrustGO step 2) & \res{0.XX} & \res{X.XX} & \textbf{0.0} & \res{0.XX} & \res{X.XX} & \textbf{0.0} & \res{0.XX} & \res{X.XX} & \textbf{0.0} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Table~\ref{tab:main} shows that \todo{describe: accuracy relative to baselines; violation rate of flat models vs.\ 0\% for TrustGO; whether consistency costs accuracy}.
+
 \subsection{Calibration and conformal risk control}
-\subsection{Homology-aware deferral policy}
-\section{Experiments}
-\subsection{Baselines and metrics}
-\subsection{Main results}
-\subsection{Ablations}
-\subsection{Robustness across PLMs and homology strata}
-\section{Error Analysis and Case Studies}
-\section{Limitations}
-% unannotated != negative; propagated parents are not experimental observations; simulated expert
+\begin{table}[t]
+\centering
+\caption{Calibration and conformal risk control (MF, target $\alpha=0.10$). Risk = empirical FNR on test; it should be $\le\alpha$.}
+\label{tab:calib}
+\begin{tabular}{lcccc}
+\toprule
+Method & ECE$\downarrow$ & Brier$\downarrow$ & Risk (target 0.10) & Mean set size \\
+\midrule
+Uncalibrated            & \res{0.XXX} & \res{0.XXX} & -- & -- \\
+Temperature scaling     & \res{0.XXX} & \res{0.XXX} & -- & -- \\
+Platt scaling           & \res{0.XXX} & \res{0.XXX} & -- & -- \\
+Conformal (flat scores) & -- & -- & \res{0.0XX} & \res{XX.X} \\
+TrustGO conformal       & -- & -- & \res{0.0XX} & \res{XX.X} \\
+TrustGO Mondrian (identity bins) & -- & -- & \res{0.0XX} & \res{XX.X} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{minipage}{0.48\linewidth}\centering
+  \figorplaceholder[\linewidth]{risk_vs_alpha.pdf}{Empirical risk vs.\ target $\alpha$ (diagonal = ideal)}
+\end{minipage}\hfill
+\begin{minipage}{0.48\linewidth}\centering
+  \figorplaceholder[\linewidth]{risk_by_identity.pdf}{Empirical risk per identity bin: marginal vs.\ Mondrian}
+\end{minipage}
+\caption{Conformal risk control. (a) Empirical FNR follows the target across $\alpha$. (b) Marginal calibration under-covers low-identity proteins; homology-stratified calibration restores per-bin control. \todo{confirm wording after results.}}
+\label{fig:conformal}
+\end{figure}
+
+\todo{Describe Table~\ref{tab:calib} and Figure~\ref{fig:conformal}: does risk stay below $\alpha$; how set size grows for low-identity proteins; effect of Mondrian calibration.}
+
+\subsection{Homology-aware deferral}
+\begin{table}[t]
+\centering
+\caption{Deferral under a fixed review budget (MF, 30\% split). Captured = fraction of proteins with $\text{FNR}>\alpha$ that are sent to review.}
+\label{tab:defer}
+\begin{tabular}{lcccc}
+\toprule
+Policy & AURC$\downarrow$ & Captured@5\% & Captured@10\% & Captured@20\% \\
+\midrule
+Random                  & \res{0.XXX} & \res{X\%} & \res{XX\%} & \res{XX\%} \\
+Max-probability         & \res{0.XXX} & \res{XX\%} & \res{XX\%} & \res{XX\%} \\
+Entropy                 & \res{0.XXX} & \res{XX\%} & \res{XX\%} & \res{XX\%} \\
+Deep ensemble           & \res{0.XXX} & \res{XX\%} & \res{XX\%} & \res{XX\%} \\
+Conformal set size only & \res{0.XXX} & \res{XX\%} & \res{XX\%} & \res{XX\%} \\
+Homology only           & \res{0.XXX} & \res{XX\%} & \res{XX\%} & \res{XX\%} \\
+\textbf{TrustGO (combined)} & \res{0.XXX} & \res{XX\%} & \res{XX\%} & \res{XX\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\figorplaceholder[0.6\linewidth]{risk_coverage.pdf}{Risk--coverage curves for all deferral policies}
+\caption{Risk--coverage curves. Lower is better; the area under each curve is the AURC in Table~\ref{tab:defer}.}
+\label{fig:riskcov}
+\end{figure}
+
+\todo{Describe Table~\ref{tab:defer} and Figure~\ref{fig:riskcov}.}
+
+\subsection{Ablation study}
+\begin{table}[t]
+\centering
+\caption{Ablation (MF, 30\% split). Each row removes one component from full TrustGO.}
+\label{tab:ablation}
+\begin{tabular}{lcccc}
+\toprule
+Variant & $F_{\max}$ & Viol.\ (\%) & Risk ($\alpha$=0.10) & Captured@10\% \\
+\midrule
+Full TrustGO             & \res{0.XX} & 0.0 & \res{0.0XX} & \res{XX\%} \\
+-- max-propagation       & \res{0.XX} & \res{XX.X} & \res{0.0XX} & \res{XX\%} \\
+-- conformal (fixed 0.5 threshold) & \res{0.XX} & 0.0 & \res{0.XXX} & \res{XX\%} \\
+-- homology signal ($w=1$) & \res{0.XX} & 0.0 & \res{0.0XX} & \res{XX\%} \\
+-- uncertainty signal ($w=0$) & \res{0.XX} & 0.0 & \res{0.0XX} & \res{XX\%} \\
+-- Mondrian calibration  & \res{0.XX} & 0.0 & \res{0.0XX} & \res{XX\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Robustness}
+\begin{table}[t]
+\centering
+\caption{Robustness across identity thresholds, temporal holdout and PLM backbones (MF, $F_{\max}$ / Captured@10\%).}
+\label{tab:robust}
+\begin{tabular}{lcccc}
+\toprule
+Setting & ESM-2 35M & ESM-2 150M & ESM-2 650M & ProtT5 \\
+\midrule
+30\% identity split & \res{0.XX / XX\%} & \res{0.XX / XX\%} & \res{0.XX / XX\%} & \res{0.XX / XX\%} \\
+50\% identity split & \res{0.XX / XX\%} & \res{0.XX / XX\%} & \res{0.XX / XX\%} & \res{0.XX / XX\%} \\
+70\% identity split & \res{0.XX / XX\%} & \res{0.XX / XX\%} & \res{0.XX / XX\%} & \res{0.XX / XX\%} \\
+Temporal holdout    & \res{0.XX / XX\%} & \res{0.XX / XX\%} & \res{0.XX / XX\%} & \res{0.XX / XX\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Error analysis and case studies}\label{sec:cases}
+\todo{5--10 proteins: (i) correctly accepted, (ii) correctly deferred low-identity proteins, (iii) failures (confidently wrong, accepted). For each: accession, nearest-homolog identity, predicted set, true annotations added later (temporal holdout).}
+
+\begin{table}[t]
+\centering
+\caption{Case studies (to be completed).}
+\label{tab:cases}
+\begin{tabular}{llcll}
+\toprule
+UniProt ID & Protein & Max identity & Decision & Outcome \\
+\midrule
+\res{PXXXXX} & \res{name} & \res{XX\%} & \res{accept/defer} & \res{correct / missed term GO:XXXXXXX} \\
+\res{PXXXXX} & \res{name} & \res{XX\%} & \res{accept/defer} & \res{...} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Discussion}
+\todo{Main findings in plain language; when the guarantee holds and when it is weakened (distribution shift); implications for curation workflows; relation to CAFA-style evaluation.}
+
+\paragraph{Limitations.}
+(i) GO annotations are incomplete: an absent term is not a negative label, so FNR and precision are estimated against an open-world ground truth. (ii) Propagated ancestor terms are logical consequences, not independent experimental observations. (iii) The conformal guarantee assumes exchangeability between calibration and test proteins, which homology-clustered and temporal splits deliberately stress. (iv) Expert review is simulated with later experimental annotations; a study with human curators is future work. (v) Only sequence information is used; structure-based signals are not included.
+
+% =====================================================================
 \section{Conclusion}
-\section*{Code and Data Availability}
-% GitHub + Zenodo DOI
+We introduced TrustGO, which produces GO prediction sets that are ancestor-closed by construction, carry a distribution-free bound on the false-negative rate, and are paired with a homology-aware policy for allocating limited expert review. \todo{One sentence on the key quantitative result.}
+
+\section*{Code and data availability}
+Source code, notebooks, data manifests (UniProt and GO releases, SHA-256 checksums) and trained models are available at \url{https://github.com/<user>/TrustGO} and archived at Zenodo (\todo{DOI}). Swiss-Prot and GO are distributed under CC BY 4.0.
+
+\section*{Author contributions}
+\todo{CRediT roles, e.g.\ A.S.S.M.N.A.: data curation, software; M.A.A.: methodology; \ldots; H.M.: supervision, conceptualisation, writing -- review \& editing.}
+
+\section*{Acknowledgements}
+This work was carried out as part of CSE 526: Bioinformatics Algorithms at the Islamic University of Technology. \todo{funding statement, if any.}
+
+\section*{Competing interests}
+The authors declare no competing interests.
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
 \end{document}
