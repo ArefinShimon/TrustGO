@@ -1,0 +1,11 @@
+data/*
+!data/.gitkeep
+*.zip
+*.fasta
+*.tsv
+*.obo
+*.npy
+*.pt
+kaggle.json
+.ipynb_checkpoints/
+__pycache__/

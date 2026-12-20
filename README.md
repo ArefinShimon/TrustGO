@@ -1,12 +1,27 @@
 # TrustGO (working name)
 
-**Ontology-Consistent Conformal Prediction and Homology-Aware Deferral for Trustworthy Protein Function Annotation**
+**Ontology-Consistent Conformal Prediction and Risk-Controlled Deferral for Trustworthy Protein Function Annotation**
 
-CSE 526 Bioinformatics Algorithms (Fall 2026), IUT — Group 2. Supervisor: Prof. Dr. Hasan Mahmud.
+CSE526 Bioinformatics Algorithms (Fall 2026), Department of Computer Science and Engineering,
+East West University, Dhaka — Group 2.
+Supervisor: Hasan Mahmud, Islamic University of Technology (IUT), Gazipur.
 Target: journal publication (to be decided with the supervisor).
 
 ## Research question
 Do Gene Ontology (GO) hierarchy consistency and homology-aware uncertainty identify the proteins that need expert review better than model confidence alone, without hiding uncertain predictions?
+
+## Findings
+
+Two of our three claims held; the third did not. The paper reports this openly.
+
+| Claim | Outcome |
+|---|---|
+| Ontology consistency | **Holds.** Max-propagation removes hierarchy violations affecting 32.4 / 68.7 / 30.2% of MF / BP / CC predictions, and slightly improves Fmax. |
+| Conformal risk control | **Holds.** Empirical FNR 0.092–0.101 against a 0.10 target, and it survives a two-year temporal shift for 8 of 9 aspect/subgroup combinations. |
+| Identity-stratified (Mondrian) calibration | **Holds, and is necessary.** Marginal calibration misses the target for remote proteins (MF <30% identity: 0.132); per-bin calibration brings it to 0.100. |
+| Homology-aware deferral | **Does not hold.** Against conformal set size alone, the combined score gains 0.0000 captured@10% in MF (p = 1.00) and −0.0002 in CC (p = 0.74). Removing the homology term entirely changes nothing. |
+
+In short: sequence identity earns its place in the *calibration*, not in the *deferral score*.
 
 ## Pipeline
 0. **Data**: Swiss-Prot experimental GO annotations, homology-clustered and temporal splits
@@ -18,17 +33,23 @@ Do Gene Ontology (GO) hierarchy consistency and homology-aware uncertainty ident
 
 ## Repository layout
 ```
-notebooks/01_week1_data_eda_go_dag.ipynb              data download, provenance manifest, EDA, GO DAG parser
-notebooks/02_week2_splits_embeddings_baselines.ipynb  MMseqs2 splits, DIAMOND leakage check, ESM-2 embeddings,
-                                                      baselines, evaluation, Smith-Waterman validation
-src/trustgo/   reusable, unit-tested code (data, go_dag, metrics, splits, baselines, classifier,
-               smith_waterman, embed)
-tests/         pytest unit tests  ->  run: python -m pytest -q tests
-data/       raw data (NOT committed; see results/data_manifest.csv)
-results/    manifests, tables, JSON summaries
-figures/    plots for the paper
-paper/      LaTeX source (mirrors Overleaf)
+notebooks/
+  01_week1_data_eda_go_dag.ipynb              Week 1: Swiss-Prot dataset, provenance manifest, EDA, GO DAG parser
+  02_week2_splits_embeddings_baselines.ipynb  Week 2: MMseqs2 splits, DIAMOND leakage check, ESM-2 embeddings,
+                                              baselines, evaluation, Smith-Waterman validation
+  03_week3_conformal_deferral.ipynb           Week 3: calibration, max-propagation + conformal risk control
+                                              (marginal / Mondrian), homology-aware deferral vs. other policies
+  04_week4_ablation_robustness.ipynb          Week 4: 5-seed results, ablations, paired bootstrap tests (Holm),
+                                              robustness over 30/50/70 % splits and ESM-2 35M/150M
+  05_journal_temporal_prott5_cases.ipynb      Journal: temporal holdout (NK/LK), ProtT5 backbone, case studies
+src/trustgo/    data, go_dag, metrics, splits, baselines, classifier, smith_waterman, embed,
+                calibration, conformal, deferral, stats, temporal, pipeline
+tests/          pytest unit tests (28)  ->  python -m pytest -q tests
+paper/          LaTeX source (mirrors Overleaf)
+WEEKLY_GUIDE.md step-by-step guide per week (English; WEEKLY_GUIDE_bn.md = Bangla)
+data/ results/ figures/   local folders (data is never committed)
 ```
+All notebooks cache heavy results in `MyDrive/TrustGO/cache/` and write outputs to `MyDrive/TrustGO/<week>/`.
 
 ## Reproducibility
 - Seed: 42 (plus 4 more seeds for final experiments)
@@ -40,6 +61,6 @@ paper/      LaTeX source (mirrors Overleaf)
 ## Status
 - [x] Week 1: topic, data provenance, EDA, GO DAG parser with unit tests
 - [x] Week 2: homology-clustered splits, leakage check, ESM-2 embeddings, DIAMOND + ESM-2 baselines, metrics, Smith–Waterman
-- [ ] Week 3: consistency, calibration, conformal, deferral policy, DeepGO-SE comparison
-- [ ] Week 4: course MVP report and demo
-- [ ] Journal extension: temporal holdout, multiple PLMs, full ablations, case studies
+- [ ] Week 3: calibration, conformal risk control (marginal + Mondrian), deferral policies, optional DeepGO-SE
+- [ ] Week 4: multi-seed results, ablations, statistical tests, robustness; course report and demo
+- [ ] Journal extension: temporal holdout, ProtT5 backbone, case studies, Zenodo release
