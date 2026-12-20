@@ -61,6 +61,6 @@ All notebooks cache heavy results in `MyDrive/TrustGO/cache/` and write outputs 
 ## Status
 - [x] Week 1: topic, data provenance, EDA, GO DAG parser with unit tests
 - [x] Week 2: homology-clustered splits, leakage check, ESM-2 embeddings, DIAMOND + ESM-2 baselines, metrics, Smith–Waterman
-- [ ] Week 3: calibration, conformal risk control (marginal + Mondrian), deferral policies, optional DeepGO-SE
-- [ ] Week 4: multi-seed results, ablations, statistical tests, robustness; course report and demo
-- [ ] Journal extension: temporal holdout, ProtT5 backbone, case studies, Zenodo release
+- [x] Week 3: calibration, conformal risk control (marginal + Mondrian), deferral policies, optional DeepGO-SE
+- [x]  Week 4: multi-seed results, ablations, statistical tests, robustness; course report and demo
+- [x] Journal extension: temporal holdout, ProtT5 backbone, case studies, Zenodo release
