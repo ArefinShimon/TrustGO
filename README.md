@@ -103,4 +103,3 @@ All notebooks cache heavy results in `MyDrive/TrustGO/cache/` and write outputs 
 - [x] Week 3: calibration, conformal risk control (marginal + Mondrian), deferral policies, optional DeepGO-SE
 - [x] Week 4: multi-seed results, ablations, statistical tests, robustness; course report and demo
 - [x] Journal extension: temporal holdout, ProtT5 backbone, case studies
-- [ ] Zenodo release (DOI for the archived code and results)
